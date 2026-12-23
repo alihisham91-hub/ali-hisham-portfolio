@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ali Hisham — Cinematography, Editing &amp; Motion</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Space Grotesk, JetBrains Mono & Cairo (Arabic RTL) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#050505',
+            charcoal: '#0D0D0F',
+            bone: '#F4F2EE',
+            muted: '#888682',
+            hairline: 'rgba(255, 255, 255, 0.08)',
+          },
+          fontFamily: {
+            sans: ['"Space Grotesk"', '"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            arabic: ['"Cairo"', '"Space Grotesk"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg: #050505;
+      --surface: #0D0D0F;
+      --bone: #F4F2EE;
+      --muted: #888682;
+      --hairline: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--bone);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    html[dir="rtl"] body {
+      font-family: "Cairo", "Space Grotesk", sans-serif;
+    }
+
+    /* Subtle editorial hairline utility */
+    .hairline-t { border-top: 1px solid var(--hairline); }
+    .hairline-b { border-bottom: 1px solid var(--hairline); }
+    .hairline-all { border: 1px solid var(--hairline); }
+
+    /* Minimal underline filter buttons */
+    .filter-tab {
+      position: relative;
+      padding-bottom: 6px;
+      color: var(--muted);
+      transition: color 0.25s ease;
+    }
+    .filter-tab:hover {
+      color: var(--bone);
+    }
+    .filter-tab.active {
+      color: var(--bone);
+    }
+    .filter-tab::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background-color: var(--bone);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html[dir="rtl"] .filter-tab::after {
+      transform-origin: right;
+    }
+    .filter-tab.active::after {
+      transform: scaleX(1);
+    }
+
+    /* Gallery card hover motion */
+    .gallery-card .card-visual {
+      transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
+      filter: brightness(0.86) contrast(1.03);
+    }
+    .gallery-card:hover .card-visual {
+      transform: scale(1.035);
+      filter: brightness(1) contrast(1.05);
+    }
+
+    /* Custom minimal film grain overlay */
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0.025;
+      background-image: radial-gradient(rgba(244, 242, 238, 0.8) 0.5px, transparent 0.5px);
+      background-size: 3px 3px;
+    }
+
+    /* Smooth modal transition */
+    #caseModal.open {
+      display: flex;
+      animation: fadeIn 0.25s ease forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Minimal underline inputs for inquiry drawer */
+    .minimal-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 12px 0;
+      color: var(--bone);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.25s ease;
+    }
+    .minimal-input::placeholder {
+      color: #5c5a57;
+    }
+    .minimal-input:focus {
+      border-bottom-color: var(--bone);
+    }
+  </style>
+</head>
+<body class="font-sans selection:bg-bone selection:text-obsidian">
+
+  <!-- Ultra-subtle tactile grain -->
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       1. MINIMAL FIXED TOP BAR
+  ========================================================== -->
+  <header class="fixed top-0 inset-x-0 z-50 bg-obsidian/80 backdrop-blur-md hairline-b">
+    <div class="max-w-[1440px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Left: Wordmark -->
+      <a href="#" class="font-mono text-xs sm:text-sm tracking-[0.2em] uppercase text-bone hover:opacity-75 transition shrink-0" data-i18n="brandWordmark">
+        ALI HISHAM
+      </a>
+
+      <!-- Right: Nav Links + EN/AR Toggle -->
+      <div class="flex items-center gap-5 sm:gap-8">
+        <nav class="hidden md:flex items-center gap-7 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+          <a href="#work" class="hover:text-bone transition" data-i18n="navWork">Work</a>
+          <a href="#reel" class="hover:text-bone transition" data-i18n="navReel">Reel</a>
+          <a href="#about" class="hover:text-bone transition" data-i18n="navAbout">About</a>
+          <a href="#contact" class="hover:text-bone transition" data-i18n="navContact">Contact</a>
+        </nav>
+
+        <!-- Unobtrusive EN / AR Toggle -->
+        <div class="flex items-center gap-2 font-mono text-[11px] tracking-[0.12em]">
+          <button id="langEnBtn" onclick="setLanguage('en')" class="text-bone transition" aria-label="English">EN</button>
+          <span class="text-muted/50">/</span>
+          <button id="langArBtn" onclick="setLanguage('ar')" class="text-muted hover:text-bone transition" aria-label="Arabic">AR</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- =========================================================
+         2. EDITORIAL HERO + 16:9 SHOWREEL FRAME
+    ========================================================== -->
+    <section id="reel" class="pt-28 sm:pt-36 pb-16 sm:pb-24 px-5 sm:px-8 max-w-[1440px] mx-auto">
+      <div class="max-w-5xl mb-10 sm:mb-14">
+        <div class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted mb-5" data-i18n="heroEyebrow">
+          ALEXANDRIA, EG — WORLDWIDE REMOTE
+        </div>
+        <h1 class="text-4xl sm:text-6xl lg:text-7xl font-medium tracking-[-0.03em] leading-[1.04] text-bone mb-5" data-i18n="heroHeadline">
+          Ali Hisham — Cinematography, Editing &amp; Motion.
+        </h1>
+        <p class="text-base sm:text-lg text-muted font-normal max-w-2xl leading-relaxed" data-i18n="heroSubtitle">
+          Commercial ads, performance creative, and long-form storytelling.
+        </p>
+      </div>
+
+      <!-- Sleek Wide 16:9 Showreel Container -->
+      <div class="relative aspect-video w-full bg-charcoal hairline-all overflow-hidden group">
+        <!-- Real MP4 or Embed target -->
+        <video id="showreelVideo" class="w-full h-full object-cover hidden" playsinline controls></video>
+        <iframe id="showreelIframe" class="w-full h-full hidden" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+
+        <!-- Editorial Poster Frame -->
+        <div id="showreelPoster" onclick="playShowreel()" class="absolute inset-0 cursor-pointer flex flex-col justify-between p-6 sm:p-10 bg-[radial-gradient(ellipse_at_center,_rgba(255,255,255,0.05),_#08080a_72%)] transition duration-500">
+          <!-- Top metadata line -->
+          <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+            <span data-i18n="reelMetaLeft">00 / SHOWREEL</span>
+            <span>16:9 &middot; 2026</span>
+          </div>
+
+          <!-- Center minimal play trigger -->
+          <div class="self-center flex flex-col items-center gap-4">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border border-bone/40 flex items-center justify-center bg-obsidian/40 backdrop-blur-sm group-hover:scale-105 group-hover:border-bone group-hover:bg-bone group-hover:text-obsidian transition duration-300">
+              <svg class="w-5 h-5 sm:w-6 sm:h-6 fill-current translate-x-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <span class="font-mono text-[11px] uppercase tracking-[0.22em] text-bone/85" data-i18n="reelPlayLabel">Play Showreel</span>
+          </div>
+
+          <!-- Bottom bar -->
+          <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+            <span>Edit &middot; Color &middot; Motion &middot; AI</span>
+            <span id="reelDurationHint">01:12</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3. FILTERABLE EDITORIAL WORK GRID
+    ========================================================== -->
+    <section id="work" class="py-16 sm:py-24 px-5 sm:px-8 max-w-[1440px] mx-auto hairline-t">
+      <!-- Header & Text-Only Underline Filters -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 sm:mb-16">
+        <div>
+          <div class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted mb-2" data-i18n="workEyebrow">
+            SELECTED ARCHIVE
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-medium tracking-[-0.02em] text-bone" data-i18n="workHeading">
+            Selected Work
+          </h2>
+        </div>
+
+        <div id="filterBar" class="flex flex-wrap items-center gap-5 sm:gap-7 font-mono text-[11px] uppercase tracking-[0.15em]">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Asymmetric Editorial Gallery Grid -->
+      <div id="workGrid" class="grid grid-cols-1 md:grid-cols-12 gap-x-6 gap-y-12 items-start">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. MINIMAL ABOUT & CAPABILITIES SECTION
+    ========================================================== -->
+    <section id="about" class="py-20 sm:py-28 px-5 sm:px-8 max-w-[1440px] mx-auto hairline-t">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+        <!-- Left Bio -->
+        <div class="lg:col-span-6">
+          <div class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted mb-5" data-i18n="aboutEyebrow">
+            01 / PROFILE
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-medium tracking-[-0.02em] leading-[1.2] text-bone mb-6" data-i18n="aboutStatement">
+            Based in Alexandria, Egypt. Working with brands and agencies worldwide.
+          </h2>
+          <p class="text-sm sm:text-base text-muted leading-relaxed max-w-xl" data-i18n="aboutBio">
+            Video editor, cinematographer, and motion designer focused on commercial pacing, accurate S-Log3 color grading, tactile sound design, and practical AI-hybrid production workflows built for modern retention.
+          </p>
+        </div>
+
+        <!-- Right Capabilities & Tools List -->
+        <div class="lg:col-span-6">
+          <div class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted mb-5" data-i18n="capabilitiesEyebrow">
+            02 / CAPABILITIES &amp; PIPELINE
+          </div>
+          <div class="divide-y divide-white/[0.08] hairline-t hairline-b">
+            <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <span class="text-sm sm:text-base text-bone font-medium" data-i18n="capEdit">Editing &amp; Storytelling</span>
+              <span class="font-mono text-xs text-muted">Premiere Pro &middot; DaVinci Resolve</span>
+            </div>
+            <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <span class="text-sm sm:text-base text-bone font-medium" data-i18n="capColor">Color Grading &amp; Finishing</span>
+              <span class="font-mono text-xs text-muted">DaVinci Resolve &middot; Sony a7S III / S-Log3</span>
+            </div>
+            <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <span class="text-sm sm:text-base text-bone font-medium" data-i18n="capMotion">Motion Design &amp; Compositing</span>
+              <span class="font-mono text-xs text-muted">After Effects &middot; .mogrt Systems</span>
+            </div>
+            <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <span class="text-sm sm:text-base text-bone font-medium" data-i18n="capAi">AI-Hybrid Creative Workflows</span>
+              <span class="font-mono text-xs text-muted">Veo &middot; ElevenLabs &middot; HeyGen</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         5. MINIMAL CONTACT FOOTER
+    ========================================================== -->
+    <footer id="contact" class="py-20 sm:py-28 px-5 sm:px-8 max-w-[1440px] mx-auto hairline-t">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-end mb-20">
+        <!-- Giant Click-to-Copy Email -->
+        <div class="lg:col-span-8">
+          <div class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted mb-4" data-i18n="contactEyebrow">
+            INQUIRIES &amp; BOOKINGS
+          </div>
+          <button onclick="copyEmail()" class="group text-left break-all text-2xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.03em] text-bone hover:opacity-75 transition flex flex-wrap items-center gap-4">
+            <span id="contactEmailDisplay">hello@alihisham.com</span>
+            <span class="font-mono text-[11px] uppercase tracking-[0.16em] text-muted border border-white/15 px-2.5 py-1 group-hover:border-bone group-hover:text-bone transition" data-i18n="copyBtn">
+              Copy
+            </span>
+          </button>
+        </div>
+
+        <!-- Drawer Trigger -->
+        <div class="lg:col-span-4 flex lg:justify-end">
+          <button onclick="toggleInquiryDrawer()" class="font-mono text-xs uppercase tracking-[0.18em] text-bone border-b border-bone pb-1.5 hover:opacity-70 transition" data-i18n="openInquiryBtn">
+            Send a Brief &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Meta Row -->
+      <div class="pt-8 hairline-t flex flex-col sm:flex-row sm:items-center justify-between gap-6 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+        <div class="flex flex-wrap items-center gap-6">
+          <a id="linkLinkedin" href="#" target="_blank" rel="noopener" class="hover:text-bone transition">LinkedIn</a>
+          <a id="linkVimeo" href="#" target="_blank" rel="noopener" class="hover:text-bone transition">Vimeo</a>
+          <a id="linkWhatsapp" href="#" target="_blank" rel="noopener" class="hover:text-bone transition">WhatsApp</a>
+        </div>
+        <div>&copy; 2026 ALI HISHAM &mdash; ALEXANDRIA, EG</div>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- =========================================================
+       CASE STUDY LIGHTBOX MODAL
+  ========================================================== -->
+  <div id="caseModal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-obsidian/95 backdrop-blur-md p-4 sm:p-8 overflow-y-auto">
+    <div class="relative w-full max-w-5xl bg-charcoal hairline-all my-auto">
+      <!-- Top Bar -->
+      <div class="flex items-center justify-between px-5 sm:px-7 py-4 hairline-b font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+        <span id="modalIndexLine">01 / COMMERCIAL</span>
+        <button onclick="closeCaseModal()" class="text-bone hover:opacity-65 transition" data-i18n="modalClose">Close [ESC]</button>
+      </div>
+
+      <!-- Player Area -->
+      <div id="modalPlayer" class="w-full aspect-video bg-black flex items-center justify-center overflow-hidden">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Two-Column Editorial Details -->
+      <div class="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-8">
+        <!-- Left: Title & Breakdown -->
+        <div class="md:col-span-7">
+          <h3 id="modalTitle" class="text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-bone mb-3"></h3>
+          <p id="modalBrief" class="text-sm sm:text-base text-muted leading-relaxed"></p>
+        </div>
+
+        <!-- Right: Structured Monospace Specs -->
+        <div class="md:col-span-5 font-mono text-xs divide-y divide-white/[0.08] hairline-t hairline-b">
+          <div class="py-3 flex justify-between gap-4">
+            <span class="text-muted uppercase tracking-wider" data-i18n="specRole">Role</span>
+            <span id="modalRole" class="text-bone text-right"></span>
+          </div>
+          <div class="py-3 flex justify-between gap-4">
+            <span class="text-muted uppercase tracking-wider" data-i18n="specTools">Tools</span>
+            <span id="modalTools" class="text-bone text-right"></span>
+          </div>
+          <div class="py-3 flex justify-between gap-4">
+            <span class="text-muted uppercase tracking-wider" data-i18n="specFormat">Format</span>
+            <span id="modalFormat" class="text-bone text-right"></span>
+          </div>
+          <div class="py-3 flex justify-between gap-4">
+            <span class="text-muted uppercase tracking-wider" data-i18n="specYear">Year</span>
+            <span id="modalYear" class="text-bone text-right"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MINIMAL INQUIRY DRAWER
+  ========================================================== -->
+  <div id="inquiryDrawer" class="fixed inset-0 z-[95] hidden justify-end bg-obsidian/80 backdrop-blur-sm">
+    <div class="w-full max-w-md h-full bg-charcoal hairline-all p-7 sm:p-10 flex flex-col justify-between overflow-y-auto">
+      <div>
+        <div class="flex items-center justify-between mb-10 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+          <span data-i18n="drawerTitle">PROJECT INQUIRY</span>
+          <button onclick="toggleInquiryDrawer()" class="text-bone hover:opacity-65 transition" data-i18n="modalClose">Close [ESC]</button>
+        </div>
+
+        <form id="briefForm" onsubmit="submitBrief(event)" class="space-y-6">
+          <div>
+            <label class="block font-mono text-[10px] uppercase tracking-[0.16em] text-muted mb-1" data-i18n="formName">Name</label>
+            <input required type="text" class="minimal-input" placeholder="Your name or agency" />
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] uppercase tracking-[0.16em] text-muted mb-1" data-i18n="formEmail">Email</label>
+            <input required type="email" class="minimal-input" placeholder="you@company.com" />
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] uppercase tracking-[0.16em] text-muted mb-1" data-i18n="formProject">Project Type</label>
+            <select class="minimal-input bg-charcoal">
+              <option>Commercial Ad</option>
+              <option>AI &amp; Hybrid Creative</option>
+              <option>Podcast / Social Cutdowns</option>
+              <option>Cinematography + Edit</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] uppercase tracking-[0.16em] text-muted mb-1" data-i18n="formNotes">Brief &amp; Timeline</label>
+            <textarea required rows="4" class="minimal-input resize-none" placeholder="Deliverables, target deadline, references..."></textarea>
+          </div>
+
+          <button type="submit" class="w-full mt-4 py-3.5 bg-bone text-obsidian font-mono text-xs uppercase tracking-[0.18em] font-medium hover:opacity-85 transition" data-i18n="formSend">
+            Send Inquiry
+          </button>
+        </form>
+      </div>
+
+      <div class="pt-8 font-mono text-[11px] text-muted">
+        Direct: <span id="drawerEmailText" class="text-bone"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[120] hidden px-4 py-2 bg-bone text-obsidian font-mono text-[11px] uppercase tracking-[0.16em] shadow-2xl">
+    Copied
+  </div>
+
+  <!-- =========================================================
+       CONFIGURATION & APPLICATION LOGIC
+  ========================================================== -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. SITE_CONFIG — Update your contact links & Showreel URL here
+    // ---------------------------------------------------------
+    const SITE_CONFIG = {
+      email: "hello@alihisham.com",
+      phone: "+20 100 000 0000",
+      whatsappUrl: "https://wa.me/201000000000",
+      linkedinUrl: "https://linkedin.com/",
+      vimeoUrl: "https://vimeo.com/",
+      showreelUrl: "" // Paste direct .mp4 URL or Vimeo/YouTube embed URL here
+    };
+
+    // ---------------------------------------------------------
+    // 2. PROJECTS_DATA — Drop in your Vimeo/YouTube embedUrl or thumbnailUrl
+    // ---------------------------------------------------------
+    const PROJECTS_DATA = [
+      {
+        index: "01",
+        id: "vaseline-spf50",
+        title: "Vaseline Gluta-Hya SPF 50",
+        client: "Vaseline UAE (Spec)",
+        category: "AI & Hybrid",
+        categories: ["AI & Hybrid", "Commercials"],
+        aspect: "9:16",
+        colSpan: "md:col-span-4",
+        role: "Edit · Compositing · Color · AI Direction",
+        tools: "DaVinci Resolve, After Effects, Veo",
+        format: "9:16",
+        year: "2026",
+        brief: "Hybrid UAE paid-social spec pairing an AI-generated midday sun hook with crisp live-action S-Log3 product footage, After Effects compositing, and custom sound design to turn a static routine into a scroll-stopping spot.",
+        thumbnailUrl: "",
+        embedUrl: "",
+        tone: "linear-gradient(155deg, #2b1d14 0%, #141110 60%, #09090b 100%)"
+      },
+      {
+        index: "02",
+        id: "omar-eskandarani",
+        title: "Omar Eskandarani Podcast",
+        client: "Omar Eskandarani",
+        category: "Podcasts & Social",
+        categories: ["Podcasts & Social"],
+        aspect: "16:9",
+        colSpan: "md:col-span-8",
+        role: "Multi-cam Edit · Hooks · Sound Design",
+        tools: "Premiere Pro, After Effects",
+        format: "9:16 & 16:9",
+        year: "2026",
+        brief: "45-minute cultural podcast edited from multi-cam footage with tight broadcast audio mixing, plus high-retention vertical hook cutdowns built with kinetic Arabic typography and contextual B-roll.",
+        thumbnailUrl: "",
+        embedUrl: "",
+        tone: "linear-gradient(135deg, #1b1b1e 0%, #101012 58%, #070709 100%)"
+      },
+      {
+        index: "03",
+        id: "attention",
+        title: "Attention",
+        client: "Attention",
+        category: "Commercials",
+        categories: ["Commercials", "Cinematography"],
+        aspect: "9:16",
+        colSpan: "md:col-span-4",
+        role: "Cinematography · Edit · Color",
+        tools: "Sony a7S III, DaVinci Resolve",
+        format: "9:16",
+        year: "2026",
+        brief: "End-to-end commercial production shot on Sony a7S III in S-Log3 and finished in DaVinci Resolve with restrained editorial pacing and rich shadow contrast.",
+        thumbnailUrl: "",
+        embedUrl: "",
+        tone: "linear-gradient(160deg, #23201d 0%, #111113 65%, #070708 100%)"
+      },
+      {
+        index: "04",
+        id: "buckets-wings",
+        title: "Buckets Wings",
+        client: "Buckets",
+        category: "Commercials",
+        categories: ["Commercials", "Cinematography"],
+        aspect: "9:16",
+        colSpan: "md:col-span-4",
+        role: "Cinematography · Edit · Motion",
+        tools: "Sony a7S III, Premiere Pro, AE",
+        format: "9:16",
+        year: "2026",
+        brief: "High-energy F&B commercial cut to rhythmic percussion and tactile foley, highlighting crisp texture shots with clean motion typography overlays.",
+        thumbnailUrl: "",
+        embedUrl: "",
+        tone: "linear-gradient(155deg, #241914 0%, #121010 65%, #08080a 100%)"
+      },
+      {
+        index: "05",
+        id: "whiskey-library",
+        title: "Whiskey Library Trial Ad",
+        client: "Whiskey Library",
+        category: "AI & Hybrid",
+        categories: ["AI & Hybrid"],
+        aspect: "9:16",
+        colSpan: "md:col-span-4",
+        role: "Direct-Response Edit · Script · Sound",
+        tools: "Premiere Pro, After Effects",
+        format: "9:16",
+        year: "2026",
+        brief: "Performance-driven direct-response ad structured around an aggressive 3-second hook, tight visual pattern interrupts, and atmospheric sound design.",
+        thumbnailUrl: "",
+        embedUrl: "",
+        tone: "linear-gradient(150deg, #221c15 0%, #111011 65%, #070709 100%)"
+      },
+      {
+        index: "06",
+        id: "glc-commercial",
+        title: "GLC Commercial",
+        client: "GLC Paints",
+        category: "Commercials",
+        categories: ["Commercials", "Cinematography"],
+        aspect: "16:9",
+        colSpan: "md:col-span-8",
+        role: "Cinematography · Edit · Color",
+        tools: "DaVinci Resolve, Premiere Pro",
+        format: "16:9",
+        year: "2026",
+        brief: "Clean architectural commercial showcasing true-to-life pigment accuracy through calibrated DaVinci Resolve color grading and measured camera movement.",
+        thumbnailUrl: "",
+        embedUrl: "",
+        tone: "linear-gradient(135deg, #1a1d20 0%, #0f1012 60%, #070708 100%)"
+      },
+      {
+        index: "07",
+        id: "dr-wael",
+        title: "Dr. Wael",
+        client: "Dr. Wael Clinic",
+        category: "Commercials",
+        categories: ["Commercials", "Cinematography", "Podcasts & Social"],
+        aspect: "9:16",
+        colSpan: "md:col-span-4",
+        role: "Cinematography · Edit · Motion Graphics",
+        tools: "Premiere Pro, After Effects",
+        format: "9:16",
+        year: "2026",
+        brief: "Medical commercial and educational reel series translating complex topics into clear, reassuring visual stories supported by minimal motion graphics.",
+        thumbnailUrl: "",
+        embedUrl: "",
+        tone: "linear-gradient(155deg, #171e1e 0%, #0e1011 65%, #070709 100%)"
+      },
+      {
+        index: "08",
+        id: "fair-water",
+        title: "Fair Water",
+        client: "Fair Water",
+        category: "Commercials",
+        categories: ["Commercials", "Cinematography"],
+        aspect: "16:9",
+        colSpan: "md:col-span-12",
+        role: "Cinematography · Edit · Color",
+        tools: "Sony a7S III, DaVinci Resolve",
+        format: "16:9",
+        year: "2026",
+        brief: "Widescreen commercial showcase centered on crisp highlight roll-off, clean water textures, and minimalist commercial rhythm.",
+        thumbnailUrl: "",
+        embedUrl: "",
+        tone: "linear-gradient(135deg, #161b1e 0%, #0d0f11 62%, #060607 100%)"
+      }
+    ];
+
+    const FILTERS = ["All", "Commercials", "AI & Hybrid", "Podcasts & Social", "Cinematography"];
+
+    // ---------------------------------------------------------
+    // 3. BILINGUAL UI STRINGS (EN / AR)
+    // ---------------------------------------------------------
+    const I18N = {
+      en: {
+        brandWordmark: "ALI HISHAM",
+        navWork: "Work",
+        navReel: "Reel",
+        navAbout: "About",
+        navContact: "Contact",
+        heroEyebrow: "ALEXANDRIA, EG — WORLDWIDE REMOTE",
+        heroHeadline: "Ali Hisham — Cinematography, Editing & Motion.",
+        heroSubtitle: "Commercial ads, performance creative, and long-form storytelling.",
+        reelMetaLeft: "00 / SHOWREEL",
+        reelPlayLabel: "Play Showreel",
+        workEyebrow: "SELECTED ARCHIVE",
+        workHeading: "Selected Work",
+        aboutEyebrow: "01 / PROFILE",
+        aboutStatement: "Based in Alexandria, Egypt. Working with brands and agencies worldwide.",
+        aboutBio: "Video editor, cinematographer, and motion designer focused on commercial pacing, accurate S-Log3 color grading, tactile sound design, and practical AI-hybrid production workflows built for modern retention.",
+        capabilitiesEyebrow: "02 / CAPABILITIES & PIPELINE",
+        capEdit: "Editing & Storytelling",
+        capColor: "Color Grading & Finishing",
+        capMotion: "Motion Design & Compositing",
+        capAi: "AI-Hybrid Creative Workflows",
+        contactEyebrow: "INQUIRIES & BOOKINGS",
+        copyBtn: "Copy",
+        openInquiryBtn: "Send a Brief →",
+        modalClose: "Close [ESC]",
+        specRole: "Role",
+        specTools: "Tools",
+        specFormat: "Format",
+        specYear: "Year",
+        drawerTitle: "PROJECT INQUIRY",
+        formName: "Name",
+        formEmail: "Email",
+        formProject: "Project Type",
+        formNotes: "Brief & Timeline",
+        formSend: "Send Inquiry",
+        copiedToast: "Email copied to clipboard",
+        inquiryToast: "Brief received — thank you",
+        filters: {
+          "All": "All",
+          "Commercials": "Commercials",
+          "AI & Hybrid": "AI & Hybrid",
+          "Podcasts & Social": "Podcasts & Social",
+          "Cinematography": "Cinematography"
+        }
+      },
+      ar: {
+        brandWordmark: "علي هشام",
+        navWork: "الأعمال",
+        navReel: "الشوريل",
+        navAbout: "عني",
+        navContact: "تواصل",
+        heroEyebrow: "الإسكندرية، مصر — متاح للعمل عن بُعد",
+        heroHeadline: "علي هشام — تصوير سينمائي، مونتاج وموشن.",
+        heroSubtitle: "إعلانات تجارية، محتوى أداء عالٍ، وسرد قصصي طويل.",
+        reelMetaLeft: "00 / الشوريل",
+        reelPlayLabel: "تشغيل الشوريل",
+        workEyebrow: "أرشيف مختار",
+        workHeading: "أبرز الأعمال",
+        aboutEyebrow: "01 / نبذة",
+        aboutStatement: "مقيم في الإسكندرية، مصر. أعمل مع العلامات التجارية والوكالات حول العالم.",
+        aboutBio: "مونتير، مصوّر سينمائي ومصمم موشن جرافيك متخصص في الإيقاع الإعلاني، تصحيح ألوان S-Log3، هندسة الصوت، وتقنيات الإنتاج الهجين بالذكاء الاصطناعي.",
+        capabilitiesEyebrow: "02 / المهارات والأدوات",
+        capEdit: "المونتاج والسرد القصصي",
+        capColor: "تصحيح الألوان والتلوين",
+        capMotion: "الموشن جرافيك والدمج",
+        capAi: "سير عمل الذكاء الاصطناعي",
+        contactEyebrow: "للتعاون والمشاريع",
+        copyBtn: "نسخ",
+        openInquiryBtn: "أرسل تفاصيل مشروعك ←",
+        modalClose: "إغلاق [ESC]",
+        specRole: "الدور",
+        specTools: "الأدوات",
+        specFormat: "المقاس",
+        specYear: "السنة",
+        drawerTitle: "طلب مشروع جديد",
+        formName: "الاسم",
+        formEmail: "البريد الإلكتروني",
+        formProject: "نوع المشروع",
+        formNotes: "التفاصيل والجدول الزمني",
+        formSend: "إرسال الطلب",
+        copiedToast: "تم نسخ البريد الإلكتروني",
+        inquiryToast: "تم استلام طلبك — شكراً لك",
+        filters: {
+          "All": "الكل",
+          "Commercials": "إعلانات",
+          "AI & Hybrid": "ذكاء اصطناعي وهجين",
+          "Podcasts & Social": "بودكاست وسوشيال",
+          "Cinematography": "تصوير سينمائي"
+        }
+      }
+    };
+
+    let currentLang = "en";
+    let activeFilter = "All";
+
+    // ---------------------------------------------------------
+    // 4. RENDERING FUNCTIONS
+    // ---------------------------------------------------------
+    function renderFilters() {
+      const bar = document.getElementById("filterBar");
+      bar.innerHTML = FILTERS.map(f => {
+        const activeClass = f === activeFilter ? "active" : "";
+        const label = I18N[currentLang].filters[f] || f;
+        return `<button onclick="setFilter('${f}')" class="filter-tab ${activeClass}">${label}</button>`;
+      }).join("");
+    }
+
+    function setFilter(filter) {
+      activeFilter = filter;
+      renderFilters();
+      renderWorkGrid();
+    }
+
+    function renderWorkGrid() {
+      const grid = document.getElementById("workGrid");
+      const items = activeFilter === "All"
+        ? PROJECTS_DATA
+        : PROJECTS_DATA.filter(p => p.categories.includes(activeFilter));
+
+      grid.innerHTML = items.map(p => {
+        const aspectClass = p.aspect === "9:16" ? "aspect-[9/14]" : "aspect-video";
+        const spanClass = activeFilter === "All"
+          ? p.colSpan
+          : (p.aspect === "9:16" ? "md:col-span-4" : "md:col-span-8");
+
+        const bgContent = p.thumbnailUrl
+          ? `<img src="${p.thumbnailUrl}" alt="${p.title}" class="card-visual w-full h-full object-cover" />`
+          : `<div class="card-visual w-full h-full flex flex-col justify-between p-6" style="background:${p.tone};">
+               <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-bone/40">${p.index} / ${p.category}</div>
+               <div class="self-center w-12 h-12 rounded-full border border-bone/20 flex items-center justify-center text-bone/70 opacity-0 group-hover:opacity-100 transition duration-300">
+                 <svg class="w-4 h-4 fill-current translate-x-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+               </div>
+               <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-bone/35">${p.format} &middot; ${p.year}</div>
+             </div>`;
+
+        return `
+          <article onclick="openCaseModal('${p.id}')" class="gallery-card group cursor-pointer ${spanClass}">
+            <!-- Framed Visual -->
+            <div class="relative ${aspectClass} w-full overflow-hidden bg-charcoal hairline-all mb-3.5">
+              ${bgContent}
+            </div>
+
+            <!-- Editorial Metadata Strip -->
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-muted mb-1">
+                  ${p.index} / ${p.category.toUpperCase()} &middot; ${p.format} &middot; ${p.year}
+                </div>
+                <h3 class="text-base sm:text-lg font-medium text-bone tracking-[-0.01em] group-hover:opacity-75 transition">
+                  ${p.title}
+                </h3>
+              </div>
+              <div class="hidden sm:block font-mono text-[10px] uppercase tracking-[0.14em] text-muted text-right max-w-[190px] leading-relaxed">
+                ${p.role}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // ---------------------------------------------------------
+    // 5. LANGUAGE SWITCHER (EN / AR + RTL)
+    // ---------------------------------------------------------
+    function setLanguage(lang) {
+      currentLang = lang;
+      const html = document.documentElement;
+      html.setAttribute("lang", lang);
+      html.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+
+      document.getElementById("langEnBtn").className = lang === "en" ? "text-bone transition" : "text-muted hover:text-bone transition";
+      document.getElementById("langArBtn").className = lang === "ar" ? "text-bone transition" : "text-muted hover:text-bone transition";
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (I18N[lang][key]) el.textContent = I18N[lang][key];
+      });
+
+      renderFilters();
+      renderWorkGrid();
+    }
+
+    // ---------------------------------------------------------
+    // 6. SHOWREEL PLAYBACK
+    // ---------------------------------------------------------
+    function playShowreel() {
+      const poster = document.getElementById("showreelPoster");
+      const video = document.getElementById("showreelVideo");
+      const iframe = document.getElementById("showreelIframe");
+      const url = SITE_CONFIG.showreelUrl.trim();
+
+      if (!url) {
+        showToast("Add SITE_CONFIG.showreelUrl to play video");
+        return;
+      }
+
+      poster.classList.add("hidden");
+      if (url.endsWith(".mp4") || url.endsWith(".webm")) {
+        video.src = url;
+        video.classList.remove("hidden");
+        video.play();
+      } else {
+        iframe.src = url.includes("?") ? `${url}&autoplay=1` : `${url}?autoplay=1`;
+        iframe.classList.remove("hidden");
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 7. CASE STUDY MODAL
+    // ---------------------------------------------------------
+    function openCaseModal(id) {
+      const p = PROJECTS_DATA.find(item => item.id === id);
+      if (!p) return;
+
+      document.getElementById("modalIndexLine").textContent = `${p.index} / ${p.category.toUpperCase()} · ${p.client.toUpperCase()}`;
+      document.getElementById("modalTitle").textContent = p.title;
+      document.getElementById("modalBrief").textContent = p.brief;
+      document.getElementById("modalRole").textContent = p.role;
+      document.getElementById("modalTools").textContent = p.tools;
+      document.getElementById("modalFormat").textContent = p.format;
+      document.getElementById("modalYear").textContent = p.year;
+
+      const player = document.getElementById("modalPlayer");
+      if (p.embedUrl) {
+        if (p.embedUrl.endsWith(".mp4") || p.embedUrl.endsWith(".webm")) {
+          player.innerHTML = `<video src="${p.embedUrl}" class="w-full h-full object-contain bg-black" controls autoplay playsinline></video>`;
+        } else {
+          player.innerHTML = `<iframe src="${p.embedUrl}" class="w-full h-full" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+        }
+      } else {
+        player.innerHTML = `
+          <div class="w-full h-full flex flex-col items-center justify-center text-center p-8" style="background:${p.tone};">
+            <div class="font-mono text-[11px] uppercase tracking-[0.2em] text-muted mb-3">${p.index} / ${p.format}</div>
+            <div class="text-xl text-bone font-medium mb-2">${p.title}</div>
+            <div class="font-mono text-[11px] text-muted max-w-md">Paste your Vimeo/YouTube embed or MP4 link into <span class="text-bone">PROJECTS_DATA</span> for <span class="text-bone">${p.id}</span> to stream here.</div>
+          </div>
+        `;
+      }
+
+      document.getElementById("caseModal").classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeCaseModal() {
+      const modal = document.getElementById("caseModal");
+      modal.classList.remove("open");
+      document.getElementById("modalPlayer").innerHTML = "";
+      document.body.style.overflow = "";
+    }
+
+    // ---------------------------------------------------------
+    // 8. INQUIRY DRAWER, COPY EMAIL & TOAST
+    // ---------------------------------------------------------
+    function toggleInquiryDrawer() {
+      const drawer = document.getElementById("inquiryDrawer");
+      const isHidden = drawer.classList.contains("hidden");
+      drawer.classList.toggle("hidden", !isHidden);
+      drawer.classList.toggle("flex", isHidden);
+      document.body.style.overflow = isHidden ? "hidden" : "";
+    }
+
+    function submitBrief(e) {
+      e.preventDefault();
+      e.target.reset();
+      toggleInquiryDrawer();
+      showToast(I18N[currentLang].inquiryToast);
+    }
+
+    function copyEmail() {
+      const temp = document.createElement("input");
+      temp.value = SITE_CONFIG.email;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+      showToast(I18N[currentLang].copiedToast);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 2800);
+    }
+
+    // ---------------------------------------------------------
+    // 9. INIT
+    // ---------------------------------------------------------
+    function init() {
+      document.getElementById("contactEmailDisplay").textContent = SITE_CONFIG.email;
+      document.getElementById("drawerEmailText").textContent = SITE_CONFIG.email;
+      document.getElementById("linkLinkedin").href = SITE_CONFIG.linkedinUrl;
+      document.getElementById("linkVimeo").href = SITE_CONFIG.vimeoUrl;
+      document.getElementById("linkWhatsapp").href = SITE_CONFIG.whatsappUrl;
+
+      renderFilters();
+      renderWorkGrid();
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          closeCaseModal();
+          const drawer = document.getElementById("inquiryDrawer");
+          if (!drawer.classList.contains("hidden")) toggleInquiryDrawer();
+        }
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
